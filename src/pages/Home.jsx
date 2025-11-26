@@ -18,9 +18,9 @@ const Home = () => {
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        // Limit extremely large files to first 20000 chars for display
         const text = e.target.result || '';
-        setFileContent(text.length > 20000 ? text.slice(0, 20000) + '\n... (truncated)' : text);
+        // Show full content; rely on the scrollable container for large files
+        setFileContent(text);
       };
       reader.onerror = () => {
         setFileContent('Error reading file');
