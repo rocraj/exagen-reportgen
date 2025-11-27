@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import FileUpload from '../components/FileUpload';
 import { runAutomation } from '../utils/automation';
+import { level1_generation_from_cmd } from '../utils/parser';
+import cmds from '../utils/cmd_ref';
 import { downloadFile } from '../utils/fileUtils';
 
 const Home = () => {
@@ -10,17 +12,29 @@ const Home = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [results, setResults] = useState(null);
   const [fileContent, setFileContent] = useState('');
+  const [cellStatusTable, setCellStatusTable] = useState(null);
+  const [parsedSections, setParsedSections] = useState([]);
 
   const handleFileSelect = (file) => {
     setSelectedFile(file);
     setResults(null);
     setFileContent('');
+    setCellStatusTable(null);
+    setParsedSections([]);
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target.result || '';
-        // Show full content; rely on the scrollable container for large files
-        setFileContent(text);
+        // Use markers from cmd_ref.js to parse all sections
+        const list = Array.isArray(cmds) ? cmds : [];
+        const sections = list
+          .map(c => level1_generation_from_cmd(text, c))
+          .filter(Boolean);
+        setParsedSections(sections);
+        // Display only the first work_chunk in preview (optional)
+        setFileContent(sections[0]?.work_chunk || '');
+        // Keep backward single-table support for the first section
+        setCellStatusTable(sections[0] || null);
       };
       reader.onerror = () => {
         setFileContent('Error reading file');
@@ -92,6 +106,40 @@ const Home = () => {
               <div className="border rounded-md bg-gray-100 p-3 h-64 overflow-auto text-xs whitespace-pre-wrap font-mono">
                 {fileContent}
               </div>
+            </div>
+          )}
+
+          {parsedSections.length > 0 && !results && (
+            <div className="mt-8 space-y-10">
+              {parsedSections.map((section, sIdx) => (
+                <div key={sIdx}>
+                  <h3 className="text-lg font-bold text-gray-900 mb-3">{section.header || 'Section'}</h3>
+                  <div className="overflow-x-auto">
+                    <table className="report-table">
+                      <thead>
+                        <tr>
+                          {section.headers.map((h) => (
+                            <th key={h + sIdx} className="report-th px-3 py-2 text-left text-xs font-medium uppercase tracking-wider">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.rows.map((row, idx) => (
+                          <tr key={sIdx + '-' + idx} className="hover:bg-gray-50">
+                            {row.map((cell, cidx) => (
+                              <td key={sIdx + '-' + idx + '-' + cidx} className="px-3 py-2 text-sm text-gray-800 whitespace-nowrap font-mono">
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
@@ -176,6 +224,8 @@ const Home = () => {
                   setSelectedFile(null);
                   setResults(null);
                   setFileContent('');
+                  setCellStatusTable(null);
+                  setParsedSections([]);
                 }}
                 className="mt-4 w-full py-2 text-sm text-gray-600 hover:text-gray-800 font-medium"
               >

@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Report tables styling */
+.report-table {
+	border-collapse: collapse;
+	width: 100%;
+}
+.report-table th,
+.report-table td {
+	border: 1px solid #d1d5db; /* Tailwind gray-300 */
+}
+.report-th {
+	background-color: #191970; /* Midnight Blue */
+	color: #ffffff; /* White text for contrast */
+}
