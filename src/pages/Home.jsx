@@ -52,7 +52,7 @@ const Home = () => {
 
     setIsProcessing(true);
     try {
-      const output = await runAutomation(selectedFile);
+      const output = await runAutomation(selectedFile, parsedSections);
       setResults(output);
     } catch (error) {
       alert('Error processing file: ' + error.message);
@@ -64,9 +64,11 @@ const Home = () => {
   const handleDownload = (type) => {
     if (results) {
       if (type === 'csv') {
-        downloadFile(results.csv, 'report.csv', 'text/csv');
+        downloadFile(results.csv.blob, results.csv.filename, 'text/csv');
       } else if (type === 'pdf') {
-        downloadFile(results.pdf, 'report.pdf', 'application/pdf');
+        downloadFile(results.pdf.blob, results.pdf.filename, 'application/pdf');
+      } else if (type === 'excel') {
+        downloadFile(results.excel.blob, results.excel.filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       }
     }
   };
@@ -132,10 +134,14 @@ const Home = () => {
                             {row.map((cell, cidx) => {
                               const cellColor = getCellColor(cell);
                               let cellClass = 'px-3 py-2 text-sm text-gray-800 whitespace-nowrap font-mono';
-                              if (cellColor === 'green') cellClass += ' bg-green-100';
-                              else if (cellColor === 'red') cellClass += ' bg-red-100';
+                              let cellStyle = {};
+                              if (cellColor === 'green') {
+                                cellStyle = { backgroundColor: '#00ff00', color: '#000000', fontWeight: 'bold' };
+                              } else if (cellColor === 'red') {
+                                cellStyle = { backgroundColor: '#ff0000', color: '#ffffff', fontWeight: 'bold' };
+                              }
                               return (
-                                <td key={sIdx + '-' + idx + '-' + cidx} className={cellClass}>
+                                <td key={sIdx + '-' + idx + '-' + cidx} className={cellClass} style={cellStyle}>
                                   {cell}
                                 </td>
                               );
@@ -220,9 +226,15 @@ const Home = () => {
                 </button>
                 <button
                   onClick={() => handleDownload('pdf')}
-                  className="flex-1 py-3 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
+                  className="flex-1 py-3 px-4 bg-white border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition font-medium"
                 >
                   Download PDF
+                </button>
+                <button
+                  onClick={() => handleDownload('excel')}
+                  className="flex-1 py-3 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
+                >
+                  Download Excel
                 </button>
               </div>
               
