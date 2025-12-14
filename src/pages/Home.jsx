@@ -5,6 +5,7 @@ import { runAutomation } from '../utils/automation';
 import { level1_generation_from_cmd } from '../utils/parser';
 import cmds from '../utils/cmd_ref';
 import { downloadFile } from '../utils/fileUtils';
+import { getCellColor } from '../utils/colors';
 
 const Home = () => {
   const { user, logout } = useAuth();
@@ -128,11 +129,17 @@ const Home = () => {
                       <tbody>
                         {section.rows.map((row, idx) => (
                           <tr key={sIdx + '-' + idx} className="hover:bg-gray-50">
-                            {row.map((cell, cidx) => (
-                              <td key={sIdx + '-' + idx + '-' + cidx} className="px-3 py-2 text-sm text-gray-800 whitespace-nowrap font-mono">
-                                {cell}
-                              </td>
-                            ))}
+                            {row.map((cell, cidx) => {
+                              const cellColor = getCellColor(cell);
+                              let cellClass = 'px-3 py-2 text-sm text-gray-800 whitespace-nowrap font-mono';
+                              if (cellColor === 'green') cellClass += ' bg-green-100';
+                              else if (cellColor === 'red') cellClass += ' bg-red-100';
+                              return (
+                                <td key={sIdx + '-' + idx + '-' + cidx} className={cellClass}>
+                                  {cell}
+                                </td>
+                              );
+                            })}
                           </tr>
                         ))}
                       </tbody>

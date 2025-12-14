@@ -7,6 +7,7 @@ const cmds = [
     "End Point" : "print $Siteid:Mixed Mode CELL STATUS END",
     "level": 'level1'
     },
+   
     {
     "Header": "5GNR RSSI STATUS",		
     "Start Point" : "print $Siteid:MixedMode RSSI ROP BY ROP START",	
@@ -26,6 +27,20 @@ const cmds = [
     // "End Point" : "print $Siteid:HARDWARE INVENTORY END",
     // "level": 'level1'
     // },
+    {
+    "Header": "5GNR RADIO",
+    "Start Point": "print $Siteid:RRU STATUS START",
+    "End Point": "print $Siteid:RRU STATUS END",
+    "level": 'level2',
+    "req_fields": ["SiteID", "MO", "operationalState", "administrativeState", "productName", "serialNumber", "STATUS"]
+    },
+    {
+    "Header": "5GNR RILINK",
+    "Start Point": "print $Siteid:RILINK STATUS START",
+    "End Point": "print $Siteid:RILINK STATUS END",
+    "level": 'level2',
+    "req_fields": ["SiteID", "MO", "operationalState", "riPortRef1", "riPortRef2", "STATUS"]
+    },
     {
     "Header": "LTE CELL STATUS",		
     "Start Point" : "print $Siteid:EUTRANCELLFDD STATUS START",	
@@ -68,6 +83,20 @@ const cmds = [
     // "End Point" : "print $Siteid:HARDWARE INVENTORY END",
     // "level": 'level1'
     // },
+    {
+    "Header": "4G LTE RADIO",
+    "Start Point": "print $Siteid:RRU STATUS START",
+    "End Point": "print $Siteid:RRU STATUS END",
+    "level": 'level2',
+    "req_fields": ["SiteID", "MO", "operationalState", "administrativeState", "productName", "serialNumber", "STATUS"]
+    },
+    {
+    "Header": "4G LTE RILINK",
+    "Start Point": "print $Siteid:RILINK STATUS START",
+    "End Point": "print $Siteid:RILINK STATUS END",
+    "level": 'level2',
+    "req_fields": ["SiteID", "MO", "operationalState", "riPortRef1", "riPortRef2", "STATUS"]
+    },
     {
     "Header": "EXTERNAL ALARM SETTING",		
     "Start Point" : "print $Siteid:EXTERNAL ALARM SETTING START",	

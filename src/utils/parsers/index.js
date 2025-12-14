@@ -1,10 +1,12 @@
 // Parser registry and runner for multiple levels
 import { parseLevel1, parseLevel1HasDate } from './level1.js';
+import { parseLevel2 } from './level2.js';
 
 const registry = {
   'level1': parseLevel1,
   'semicolon-table': parseLevel1, // alias for backward-compat
   'level1-remark-has date': parseLevel1HasDate,
+  'level2': parseLevel2,
 };
 
 // Resolve parser by name; defaults to semicolon-table
